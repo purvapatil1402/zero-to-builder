@@ -115,18 +115,33 @@ describe('Error Decoder Engine', () => {
 });
 
 describe('Mini-Project Code & Markdown Exporter', () => {
+  const toDraft = (
+    tpl: (typeof PROJECT_TEMPLATES)[number],
+    blueprintCompleted: boolean
+  ) => ({
+    templateId: tpl.id,
+    title: tpl.title,
+    campusProblem: tpl.campusProblem,
+    targetLanguage: tpl.targetLanguage,
+    inputs: tpl.inputs,
+    logicSteps: tpl.logicSteps,
+    outputDescription: tpl.outputDescription,
+    testCases: tpl.testCases,
+    blueprintCompleted,
+  });
+
   it('generates Python and C starter code plus Markdown spec from templates', () => {
     const pyTemplate = PROJECT_TEMPLATES[0];
-    const pyCode = generateStarterCode({ ...pyTemplate, blueprintCompleted: false });
+    const pyCode = generateStarterCode(toDraft(pyTemplate, false));
     expect(pyCode).toContain('def run_project():');
     expect(pyCode).toContain(pyTemplate.title);
 
     const cTemplate = PROJECT_TEMPLATES[1];
-    const cCode = generateStarterCode({ ...cTemplate, blueprintCompleted: false });
+    const cCode = generateStarterCode(toDraft(cTemplate, false));
     expect(cCode).toContain('#include <stdio.h>');
     expect(cCode).toContain('scanf(');
 
-    const md = generateProjectMarkdown({ ...pyTemplate, blueprintCompleted: true });
+    const md = generateProjectMarkdown(toDraft(pyTemplate, true));
     expect(md).toContain('**Vertical:** Campus');
     expect(md).toContain('## Test Cases');
   });
